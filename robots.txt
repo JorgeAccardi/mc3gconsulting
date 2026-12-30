@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mc3gconsulting.com.ar/sitemap.xml
