@@ -57,9 +57,18 @@
   .wordmark small{font-family:var(--font-mono);font-weight:400;font-size:.58rem;letter-spacing:.12em;color:var(--ink-soft);}
   .status{display:flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:.72rem;color:var(--ink-soft);letter-spacing:.05em;white-space:nowrap;}
   .status-dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);flex-shrink:0;}
-  .navlinks{display:flex;align-items:center;gap:22px;list-style:none;}
-  .navlinks a{font-family:var(--font-mono);font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);transition:color .2s;white-space:nowrap;}
-  .navlinks a:hover{color:var(--ink);}
+  .navlinks{display:flex;align-items:center;gap:26px;list-style:none;}
+  .navlinks a,.navgroup summary{font-family:var(--font-body);font-size:.95rem;font-weight:500;color:var(--ink);transition:color .2s;white-space:nowrap;}
+  .navlinks a:hover,.navgroup summary:hover,.navgroup[open] summary{color:var(--cyan);}
+  .navlinks a:focus-visible,.navgroup summary:focus-visible,.navtoggle:focus-visible{outline:2px solid var(--cyan);outline-offset:4px;}
+  .navlinks a.navcta,.navlinks a.navcta:hover{color:#0E1420;}
+  .navgroup{position:relative;}
+  .navgroup summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;}
+  .navgroup summary::-webkit-details-marker{display:none;}
+  .navgroup summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);}
+  .navgroup[open] summary::after{transform:translateY(2px) rotate(225deg);}
+  .navgroup ul{list-style:none;position:absolute;right:0;top:calc(100% + 14px);min-width:250px;padding:8px;background:var(--bg2);border:1px solid var(--line);border-radius:4px;}
+  .navgroup ul a{display:block;padding:11px 12px;}
   .navcta{color:#0E1420;background:var(--ink);padding:9px 16px;border-radius:2px;}
   .navcta:hover{background:var(--cyan);}
   .lang-switch{border:1px solid var(--line);padding:6px 10px;border-radius:2px;}
@@ -179,10 +188,15 @@
     .registro{grid-template-columns:1fr;gap:10px;}
     .registro .spark{order:2;}
   }
-  @media (min-width:1241px){.navlinks{gap:14px;}}
-  @media (max-width:1240px){
+  @media (max-width:900px){
+    .navtoggle{display:block;width:44px;height:44px;padding:7px;}
     .navlinks{display:none;}
-    .navtoggle{display:block;}
+    .navlinks.abierto{display:flex;flex-direction:column;align-items:stretch;gap:0;position:absolute;top:var(--nav-h);left:0;right:0;max-height:calc(100vh - var(--nav-h));overflow-y:auto;padding:10px 24px 20px;background:var(--bg2);border-bottom:1px solid var(--line);}
+    .navlinks.abierto a{display:block;}
+    .navlinks.abierto a,.navgroup summary{padding:11px 0;}
+    .navgroup ul{position:static;min-width:0;padding:0 0 6px 16px;background:none;border:none;}
+    .navlinks.abierto a.lang-switch{display:inline-block;padding:9px 14px;margin:8px 0;}
+    .navlinks.abierto a.navcta{display:block;padding:13px 16px;margin-top:8px;text-align:center;}
   }
   @media (max-width:600px){
     .campaign{padding-left:44px;}
@@ -197,21 +211,34 @@
 <nav>
   <div class="wrap">
     <a href="#" class="wordmark">MC3G<small>CONSULTING</small></a>
-    <ul class="navlinks">
-      <li class="status"><span class="status-dot"></span>CHANNEL A + CHANNEL B — ONLINE</li>
-      <li><a href="#especialidades">Specialties</a></li>
-      <li><a href="./MC3G_Inclinometro_GKN_EN.html">GKN Inclinometers</a></li>
+    <ul class="navlinks" id="menu">
+      <li><a href="#especialidades">Services</a></li>
+      <li><a href="#diagnosticos">Cases</a></li>
       <li><a href="#formacion">Training</a></li>
       <li><a href="./libros/en.html">Books</a></li>
-      <li><a href="#diagnosticos">Diagnostics</a></li>
-      <li><a href="./MC3G_Analizador_CSV_EN.html">CSV Analyzer</a></li>
-      <li><a href="./MC3G_Dashboard_CSV_EN.html">CSV Dashboard</a></li>
-      <li><a href="./MC3G_Landing_v2_Lecturas.html" class="lang-switch">ES</a></li>
+      <li><details class="navgroup"><summary>Tools</summary>
+        <ul>
+          <li><a href="./MC3G_Inclinometro_GKN_EN.html">GKN inclinometers</a></li>
+          <li><a href="./MC3G_Analizador_CSV_EN.html">CSV file analyzer</a></li>
+          <li><a href="./MC3G_Dashboard_CSV_EN.html">CSV file dashboard</a></li>
+        </ul>
+      </details></li>
+      <li><a href="./MC3G_Landing_v2_Lecturas.html" class="lang-switch" hreflang="es">ES</a></li>
       <li><a href="#contacto" class="navcta">Contact</a></li>
     </ul>
-    <button class="navtoggle" aria-label="Open menu" onclick="const n=document.querySelector('.navlinks');n.style.display=n.style.display==='flex'?'none':'flex';n.style.flexDirection='column';n.style.position='absolute';n.style.top='64px';n.style.right='0';n.style.background='var(--bg2)';n.style.padding='18px 28px';n.style.borderBottom='1px solid var(--line)';n.style.width='100%';n.style.gap='16px';"></button>
+    <button class="navtoggle" type="button" aria-label="Open or close the menu" aria-controls="menu" aria-expanded="false"></button>
   </div>
 </nav>
+<script>
+(function(){
+  var b=document.querySelector('.navtoggle'),n=document.getElementById('menu'),g=document.querySelector('.navgroup');
+  function menu(a){n.classList.toggle('abierto',a);b.setAttribute('aria-expanded',a);}
+  b.addEventListener('click',function(){menu(!n.classList.contains('abierto'));});
+  n.addEventListener('click',function(e){if(e.target.closest('a')){menu(false);g.open=false;}});
+  document.addEventListener('click',function(e){if(!g.contains(e.target))g.open=false;if(!e.target.closest('nav'))menu(false);});
+  document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(g.open){g.open=false;g.querySelector('summary').focus();}else if(n.classList.contains('abierto')){menu(false);b.focus();}});
+})();
+</script>
 
 <main id="contenido">
 
